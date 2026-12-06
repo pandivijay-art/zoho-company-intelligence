@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block content %}
+{% if page == "home" %}
+<section class="hero mb-5">
+  <div class="hero-copy">
+    <span class="eyebrow">COMPANY INTELLIGENCE PLATFORM</span>
+    <h1>Explore <span>Zoho Corporation</span></h1>
+    <p>One place to explore company information, products, leadership records, locations and data quality — powered by the existing MySQL database.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+      <a class="btn btn-brand btn-lg" href="/company">Explore company</a>
+      <a class="btn btn-outline-light btn-lg" href="/analytics">View analytics</a>
+    </div>
+  </div>
+  <div class="hero-mark"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-monogram">Z</div></div>
+</section>
+<div class="section-heading"><div><span class="eyebrow">DATABASE SNAPSHOT</span><h2>Intelligence at a glance</h2></div><span class="live-pill">● Connected data view</span></div>
+<div class="row g-3 mb-5">
+  {% for key,label in [('company','Company records'),('products','Product records'),('leadership','Leadership records'),('locations','Location records'),('missing_data','Missing data items')] %}
+  <div class="col-6 col-lg"><div class="stat-card"><span>{{ label }}</span><strong>{{ counts.get(key, 0) }}</strong><small>Current database rows</small></div></div>
+  {% endfor %}
+</div>
+<section class="row g-4">
+  <div class="col-lg-7"><div class="content-card h-100"><span class="eyebrow">ABOUT THE COMPANY</span><h2>{{ company.get('Company_Name','Zoho Corporation') }}</h2><p>{{ company.get('Company_Overview') or 'Company overview is not available in the current company table. Refer to the source links and review status before treating missing information as fact.' }}</p><a href="/company" class="text-link">View company profile →</a></div></div>
+  <div class="col-lg-5"><div class="content-card h-100"><span class="eyebrow">DATA TRANSPARENCY</span><h3>Evidence before assumptions</h3><p>Records marked “Needs Review” are collected candidates. This website does not convert unverified records into confirmed company facts.</p><a href="/quality" class="text-link">Explore data quality →</a></div></div>
+</section>
+{% elif page == "company" %}
+<div class="page-intro"><span class="eyebrow">COMPANY PROFILE</span><h1>Company overview</h1><p>Company details retrieved from the existing company table.</p></div>
+<div class="content-card">
+  {% if company %}
+  <h2>{{ company.get('Company_Name','Zoho Corporation') }}</h2>
+  <div class="detail-grid">
+    {% for key in company.keys() %}
+    <div class="detail-item"><span>{{ key|pretty }}</span>
+      {% set value = company.get(key) %}
+      {% if value is not none and value|string|trim %}
+        {% if value|string|is_url %}<a href="{{ value }}" target="_blank" rel="noopener">Open source / website ↗</a>{% else %}<p>{{ value }}</p>{% endif %}
+      {% else %}<p class="muted">Not available in database</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p>No company record is available.</p>{% endif %}
+</div>
+{% elif page == "products" %}
+<div class="page-intro">
+    <span class="eyebrow">PRODUCT CATALOGUE</span>
+    <h1>Products & services</h1>
+    <p>Collected records from MySQL. Candidate records require verification.</p>
+</div>
+
+{% set rows = data.products %}
+{% set name_col = 'product_or_service' %}
+
+<div class="content-card mb-3">
+    <form class="search-form" method="get">
+        <input class="form-control"
+               name="q"
+               value="{{ search }}"
+               placeholder="Search product or service name">
+        <button class="btn btn-brand">Search</button>
+        <a class="btn btn-light" href="/products">Clear</a>
+    </form>
+    <div class="mt-3 muted">{{ rows|length }} records loaded</div>
+</div>
+
+<div class="table-responsive content-card">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Product / Service</th>
+                <th>Product URL</th>
+                <th>Source URL</th>
+                <th>Verification</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in rows %}
+                {% set name = row.get('product_or_service') %}
+
+                {% if not search or search|lower in (name|string|lower) %}
+                <tr>
+                    <td class="fw-semibold">
+                        {{ name or 'Not specified' }}
+                    </td>
+
+                    <td>
+                        {% if row.get('product_url') %}
+                            <a href="{{ row.get('product_url') }}"
+                               target="_blank" rel="noopener">Open ↗</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if row.get('source_url') %}
+                            <a href="{{ row.get('source_url') }}"
+                               target="_blank" rel="noopener">Source ↗</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ row.get('verification_status') or 'Not specified' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endif %}
+            {% else %}
+                <tr>
+                    <td colspan="4">No product records available.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif page == "leadership" %}
+<div class="page-intro"><span class="eyebrow">PEOPLE & ROLES</span><h1>Leadership intelligence</h1><p>Leadership records are shown as collected. Verify names and roles before presenting them as confirmed executives.</p></div>
+{% set rows = data.leadership %}
+<div class="content-card mb-3"><form class="search-form" method="get"><input class="form-control" name="q" value="{{ search }}" placeholder="Search name, designation or role"><button class="btn btn-brand">Search</button><a class="btn btn-light" href="/leadership">Clear</a></form><div class="muted mt-3">{{ rows|length }} records loaded</div></div>
+<div class="table-responsive content-card"><table class="table align-middle"><thead><tr>{% if rows %}{% for key in rows[0].keys() %}<th>{{ key|pretty }}</th>{% endfor %}{% endif %}</tr></thead><tbody>
+{% for row in rows %}{% set joined = row.values()|join(' ')|lower %}{% if not search or search|lower in joined %}<tr>{% for value in row.values() %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}</tr>{% endif %}{% else %}<tr><td>No leadership records available.</td></tr>{% endfor %}
+</tbody></table></div>
+{% elif page == "locations" %}
+<div class="page-intro">
+    <span class="eyebrow">BUSINESS PRESENCE</span>
+    <h1>Location intelligence</h1>
+    <p>Collected location-related records. Scraped text is not automatically a verified office location.</p>
+</div>
+
+{% set rows = data.locations %}
+
+<div class="content-card mb-3">
+    <form class="search-form" method="get">
+        <input class="form-control" name="q" value="{{ search }}"
+               placeholder="Search collected location text">
+        <button class="btn btn-brand">Search</button>
+        <a class="btn btn-light" href="/locations">Clear</a>
+    </form>
+</div>
+
+<div class="table-responsive content-card">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Collected Location Text</th>
+                <th>Source</th>
+                <th>Verification</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                {% set value = row.get('location_text') %}
+                {% if not search or search|lower in (value|string|lower) %}
+                <tr>
+                    <td>{{ value or 'Not specified' }}</td>
+                    <td>
+                        {% if row.get('source_url') %}
+                            <a href="{{ row.get('source_url') }}"
+                               target="_blank" rel="noopener">Open ↗</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge">
+                            {{ row.get('verification_status') or 'Not specified' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endif %}
+            {% else %}
+                <tr><td colspan="3">No location records available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="content-card mb-3"><form class="search-form" method="get"><input class="form-control" name="q" value="{{ search }}" placeholder="Search collected location text"><button class="btn btn-brand">Search</button><a class="btn btn-light" href="/locations">Clear</a></form></div>
+<div class="table-responsive content-card"><table class="table align-middle"><thead><tr><th>Collected location text</th><th>Source</th><th>Verification</th></tr></thead><tbody>{% for row in rows %}{% set value = row.get('Location_Text', row.get('Location','')) %}{% if not search or search|lower in (value|string|lower) %}<tr><td>{{ value }}</td><td>{% if row.get('Source_URL') %}<a href="{{ row.get('Source_URL') }}" target="_blank" rel="noopener">Open ↗</a>{% else %}—{% endif %}</td><td><span class="status-badge">{{ row.get('Verification_Status','Not specified') }}</span></td></tr>{% endif %}{% else %}<tr><td colspan="3">No location records available.</td></tr>{% endfor %}</tbody></table></div>
+{% elif page == "network" %}
+<div class="page-intro"><span class="eyebrow">RELATIONSHIP INTELLIGENCE</span><h1>Company network</h1><p>Relationships are shown only when supported by structured, verifiable evidence.</p></div>
+<div class="content-card"><div class="network-node">Zoho Corporation <small>Selected company</small></div><div class="network-line"></div><div class="network-empty"><h3>No verified network relationships available</h3><p>The current six-table database does not contain a dedicated company-network table. No subsidiaries, investors or business partners are invented or displayed as confirmed relationships.</p></div></div>
+{% elif page == "analytics" %}
+<div class="page-intro"><span class="eyebrow">DATA EXPLORATION</span><h1>Data analytics</h1><p>Interactive summaries calculated from the current database records.</p></div>
+<div class="row g-3 mb-4">{% for key,label in [('company','Company'),('products','Products'),('leadership','Leadership'),('locations','Locations'),('missing_data','Missing data'),('ai_summary','AI summary')] %}<div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><span>{{ label }}</span><strong>{{ counts.get(key,0) }}</strong></div></div>{% endfor %}</div>
+<div class="row g-4"><div class="col-lg-6"><div class="content-card"><h3>Leadership by designation</h3><canvas id="leadershipChart"></canvas></div></div><div class="col-lg-6"><div class="content-card"><h3>Location record volume</h3><canvas id="locationChart"></canvas></div></div></div>
+<script type="application/json" id="leadership-data">{{ leadership_chart|json_data|safe }}</script>
+<script type="application/json" id="location-data">{{ location_chart|json_data|safe }}</script>
+{% elif page == "quality" %}
+<div class="page-intro">
+    <span class="eyebrow">TRUST & VERIFICATION</span>
+    <h1>Data quality</h1>
+    <p>Review the coverage and verification state of the collected information.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for key,label in [('company','Company'),('products','Products'),('leadership','Leadership'),('locations','Locations'),('missing_data','Missing fields'),('ai_summary','AI summaries')] %}
+    <div class="col-6 col-md-4">
+        <div class="stat-card">
+            <span>{{ label }}</span>
+            <strong>{{ counts.get(key,0) }}</strong>
+            <small>Records</small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="content-card mb-4">
+    <h3>Missing information register</h3>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Dataset</th>
+                    <th>Row index</th>
+                    <th>Missing field</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data.missing_data %}
+                <tr>
+                    <td>{{ row.get('dataset') or '—' }}</td>
+                    <td>{{ row.get('row_index') if row.get('row_index') is not none else '—' }}</td>
+                    <td>{{ row.get('missing_field') or '—' }}</td>
+                    <td>
+                        {% if row.get('source_url') %}
+                            <a href="{{ row.get('source_url') }}" target="_blank" rel="noopener">View source ↗</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No missing-data records available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="notice-box">
+    Records marked “Needs Review” or “Requires source verification” are not confirmed facts. Missing information is not filled with invented values.
+</div>
+{% elif page == "about" %}
+<div class="page-intro"><span class="eyebrow">PROJECT INFORMATION</span><h1>About this platform</h1><p>A company intelligence project prepared for the Stage-X Space Data Analyst practical assessment.</p></div>
+<div class="row g-4"><div class="col-lg-7"><div class="content-card"><h3>Project objective</h3><p>Organize publicly collected company information into a navigable platform backed by a structured MySQL database.</p><h3 class="mt-4">Workflow</h3><ol class="workflow-list"><li>Company research using public sources.</li><li>Web scraping and automated collection.</li><li>AI-assisted extraction, categorization and summary generation.</li><li>Data organization and storage in MySQL.</li><li>Interactive dashboard and website development.</li></ol></div></div><div class="col-lg-5"><div class="content-card"><h3>Technologies</h3><div class="tech-tags"><span>Python</span><span>Flask</span><span>MySQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span></div><p class="muted mt-4">This website reads the existing database. It does not modify the Task 5 dashboard or database records.</p></div></div></div>
+{% endif %}
+{% endblock %}
