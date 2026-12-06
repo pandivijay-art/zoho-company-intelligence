@@ -1,0 +1,25 @@
+﻿record_id,dataset,row_index,missing_field,source_url
+1,company,0,Industry,https://www.zoho.com/aboutus.html; https://www.zoho.com/all-products.html; https://www.zoho.com/contactus.html; https://www.zoho.com/ourstory.html; https://www.zohocorporation.com/
+2,company,0,Headquarters,https://www.zoho.com/aboutus.html; https://www.zoho.com/all-products.html; https://www.zoho.com/contactus.html; https://www.zoho.com/ourstory.html; https://www.zohocorporation.com/
+3,company,0,Business_Domain,https://www.zoho.com/aboutus.html; https://www.zoho.com/all-products.html; https://www.zoho.com/contactus.html; https://www.zoho.com/ourstory.html; https://www.zohocorporation.com/
+4,company,0,Company_Overview,https://www.zoho.com/aboutus.html; https://www.zoho.com/all-products.html; https://www.zoho.com/contactus.html; https://www.zoho.com/ourstory.html; https://www.zohocorporation.com/
+5,leadership,0,Name,https://www.zoho.com/aboutus.html
+6,leadership,1,Name,https://www.zoho.com/aboutus.html
+7,leadership,2,Name,https://www.zoho.com/aboutus.html
+8,leadership,3,Name,https://www.zoho.com/aboutus.html
+9,leadership,4,Name,https://www.zoho.com/aboutus.html
+10,leadership,5,Name,https://www.zoho.com/aboutus.html
+11,leadership,6,Name,https://www.zoho.com/aboutus.html
+12,leadership,7,Name,https://www.zoho.com/contactus.html
+13,leadership,8,Name,https://www.zoho.com/contactus.html
+14,leadership,9,Name,https://www.zohocorporation.com/
+15,leadership,0,Designation,https://www.zoho.com/aboutus.html
+16,leadership,1,Designation,https://www.zoho.com/aboutus.html
+17,leadership,2,Designation,https://www.zoho.com/aboutus.html
+18,leadership,3,Designation,https://www.zoho.com/aboutus.html
+19,leadership,4,Designation,https://www.zoho.com/aboutus.html
+20,leadership,5,Designation,https://www.zoho.com/aboutus.html
+21,leadership,6,Designation,https://www.zoho.com/aboutus.html
+22,leadership,7,Designation,https://www.zoho.com/contactus.html
+23,leadership,8,Designation,https://www.zoho.com/contactus.html
+24,leadership,9,Designation,https://www.zohocorporation.com/
